@@ -21,10 +21,12 @@ public class Appointments {
     @Id
     private Integer id;
 
-    @JoinColumn(name = "id")
+    @ManyToOne
+    @JoinColumn(name = "doctor_id")
     private Doctors doctor;
 
-    @JoinColumn(name = "id")
+    @ManyToOne
+    @JoinColumn(name = "patient_id")
     private Patients patient;
 
     @Column(name = "appointment_date")

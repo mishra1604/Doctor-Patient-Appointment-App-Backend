@@ -28,6 +28,6 @@ public class Prescriptions {
 
     private String notes;
 
-    @OneToMany(mappedBy = "prescription", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Medications> medications;
+//    @OneToMany(mappedBy = "prescriptions", cascade = CascadeType.ALL, orphanRemoval = true)
+//    private List<Medications> medications;
 }
