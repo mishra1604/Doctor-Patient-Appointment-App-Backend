@@ -28,7 +28,7 @@ public class Doctors {
     private Integer maxAppointmentsPerDay;
 
     @Column(name = "consultation_fee")
-    private Integer consultationFee;
+    private double consultationFee;
 
     @Column(name = "working_start")
     private LocalTime workingStart;
