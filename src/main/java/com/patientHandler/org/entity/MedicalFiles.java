@@ -27,6 +27,5 @@ public class MedicalFiles {
     @Column(name = "uploaded_at")
     private LocalDateTime uploadedAt = LocalDateTime.now();
 
-    @Lob
     private String description;
 }

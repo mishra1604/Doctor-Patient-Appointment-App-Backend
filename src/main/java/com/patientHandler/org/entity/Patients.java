@@ -4,7 +4,7 @@ package com.patientHandler.org.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 @Entity
 @NoArgsConstructor
@@ -24,7 +24,7 @@ public class Patients {
     private Users user;
 
     @Column(name = "date_of_birth ")
-    private Date dateOfBirth;
+    private LocalDate dateOfBirth;
 
     private String gender;
 

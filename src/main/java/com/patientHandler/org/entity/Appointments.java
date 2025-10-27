@@ -19,6 +19,7 @@ import java.util.Date;
 @Table(name = "Appointments")
 public class Appointments {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
     @ManyToOne
