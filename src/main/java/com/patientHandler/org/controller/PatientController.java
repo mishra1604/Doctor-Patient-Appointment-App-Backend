@@ -25,6 +25,7 @@ public class PatientController {
     @GetMapping("/viewPatientProfile")
     public ResponseEntity<HashMap> getPatientProfile(@RequestParam String emailAddress) {
         log.info("provided patient email to search: {}", emailAddress);
+        return ResponseEntity.ok().body(patientService.generatePatientProfile(emailAddress));
     }
 }
 

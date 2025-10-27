@@ -51,5 +51,20 @@ public class PatientService {
         }
     }
 
+    public HashMap generatePatientProfile(String emailAddress) {
+        Users user = usersService.findByEmail(emailAddress);
+        HashMap<String, Object> patientProfile = new HashMap<>();
 
+        Patients patient = patientRepository.findPatientByUserId(user.getId());
+        String dateOfBirth = patient.getDateOfBirth().toString();
+
+        patientProfile.put("Full Name", user.getFullName());
+        patientProfile.put("Date Of Birth", dateOfBirth);
+        patientProfile.put("Address", patient.getAddress());
+        patientProfile.put("Gender", patient.getGender());
+        patientProfile.put("Phone Number", user.getPhoneNumber());
+        patientProfile.put("Account Creation Date", user.getCreatedAt());
+
+        return patientProfile;
+    }
 }

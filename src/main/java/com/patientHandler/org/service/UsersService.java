@@ -1,6 +1,7 @@
 package com.patientHandler.org.service;
 
 import com.patientHandler.org.entity.Users;
+import com.patientHandler.org.enums.Role;
 import com.patientHandler.org.repository.UsersRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,6 +28,10 @@ public class UsersService {
 
     public Users findByEmail(String email) {
         return usersRepository.findUserByEmail(email);
+    }
+
+    public Users findByEmailAndRole(String email, Role role) {
+        return usersRepository.findUserByEmailAndRole(email, role);
     }
 
     public void createUser(Users userDetails) {
