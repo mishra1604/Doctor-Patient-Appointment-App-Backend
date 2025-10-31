@@ -14,14 +14,14 @@ import java.time.LocalDate;
 @Setter
 @Builder
 @Table(name = "Patients")
-public class Patients {
+public class Patient {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
     @OneToOne
     @JoinColumn(name = "user_id")
-    private Users user;
+    private User user;
 
     @Column(name = "date_of_birth ")
     private LocalDate dateOfBirth;

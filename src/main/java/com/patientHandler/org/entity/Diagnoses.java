@@ -18,7 +18,7 @@ public class Diagnoses {
 
     @ManyToOne
     @JoinColumn(name = "appointment_id", nullable = false)
-    private Appointments appointment;
+    private Appointment appointment;
 
     @Column(name = "diagnosis_text", nullable = false)
     private String diagnosisText;

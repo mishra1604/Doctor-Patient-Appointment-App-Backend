@@ -19,7 +19,7 @@ public class Medications {
 
     @ManyToOne
     @JoinColumn(name = "prescription_id", nullable = false)
-    private Prescriptions prescriptions;
+    private Prescription prescription;
 
     @Column(name = "medication_name", nullable = false, length = 100)
     private String medicationName;

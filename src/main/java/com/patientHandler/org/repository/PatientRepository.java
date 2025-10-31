@@ -1,11 +1,11 @@
 package com.patientHandler.org.repository;
 
-import com.patientHandler.org.entity.Patients;
+import com.patientHandler.org.entity.Patient;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
-public interface PatientRepository extends JpaRepository<Patients, Integer> {
+public interface PatientRepository extends JpaRepository<Patient, Integer> {
 
-    @Query("SELECT c FROM Patients c WHERE c.user.id = :userId")
-    Patients findPatientByUserId(Integer userId);
+    @Query("SELECT c FROM Patient c WHERE c.user.id = :userId")
+    Patient findPatientByUserId(Integer userId);
 }

@@ -1,7 +1,7 @@
 package com.patientHandler.org.service;
 
-import com.patientHandler.org.entity.Patients;
-import com.patientHandler.org.entity.Users;
+import com.patientHandler.org.entity.Patient;
+import com.patientHandler.org.entity.User;
 import com.patientHandler.org.enums.Role;
 import com.patientHandler.org.repository.PatientRepository;
 import lombok.RequiredArgsConstructor;
@@ -19,8 +19,8 @@ public class PatientService {
     private final UsersService usersService;
 
     public Boolean registerNewPatient(HashMap patientDetails) {
-        Users userMap = new Users();
-        Patients patientMap = new Patients();
+        User userMap = new User();
+        Patient patientMap = new Patient();
 
         try {
             userMap.setEmail((String) patientDetails.get("email"));
@@ -52,10 +52,10 @@ public class PatientService {
     }
 
     public HashMap generatePatientProfile(String emailAddress) {
-        Users user = usersService.findByEmail(emailAddress);
+        User user = usersService.findByEmail(emailAddress);
         HashMap<String, Object> patientProfile = new HashMap<>();
 
-        Patients patient = patientRepository.findPatientByUserId(user.getId());
+        Patient patient = patientRepository.findPatientByUserId(user.getId());
         String dateOfBirth = patient.getDateOfBirth().toString();
 
         patientProfile.put("Full Name", user.getFullName());

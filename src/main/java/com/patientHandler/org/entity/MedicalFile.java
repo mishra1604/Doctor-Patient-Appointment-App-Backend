@@ -12,14 +12,14 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Builder
-public class MedicalFiles {
+public class MedicalFile {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne
     @JoinColumn(name = "patient_id", nullable = false)
-    private Patients patient;
+    private Patient patient;
 
     @Column(name = "file_url", nullable = false)
     private String fileUrl;

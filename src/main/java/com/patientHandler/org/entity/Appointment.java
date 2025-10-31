@@ -7,7 +7,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Date;
@@ -17,18 +16,18 @@ import java.util.Date;
 @AllArgsConstructor
 @Data
 @Table(name = "Appointments")
-public class Appointments {
+public class Appointment {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
     @ManyToOne
     @JoinColumn(name = "doctor_id")
-    private Doctors doctor;
+    private Doctor doctor;
 
     @ManyToOne
     @JoinColumn(name = "patient_id")
-    private Patients patient;
+    private Patient patient;
 
     @Column(name = "appointment_date")
     private Date appointmentDate;

@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Entity
 @NoArgsConstructor
@@ -14,14 +13,14 @@ import java.util.List;
 @Setter
 @Builder
 @Table(name = "Prescriptions")
-public class Prescriptions {
+public class Prescription {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
     @ManyToOne
     @JoinColumn(name = "appointment_id")
-    private Appointments appointment;
+    private Appointment appointment;
 
     @Column(name = "prescribed_at")
     private LocalDateTime prescribedAt = LocalDateTime.now();
