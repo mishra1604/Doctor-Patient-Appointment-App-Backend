@@ -1,15 +1,20 @@
 package com.patientHandler.org.service;
 
+import com.patientHandler.org.DTO.PatientRegistrationRequest;
 import com.patientHandler.org.entity.Patient;
 import com.patientHandler.org.entity.User;
 import com.patientHandler.org.enums.Role;
+import com.patientHandler.org.exceptions.ResourceNotFoundException;
 import com.patientHandler.org.repository.PatientRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -18,46 +23,50 @@ public class PatientService {
     private final PatientRepository patientRepository;
     private final UsersService usersService;
 
-    public Boolean registerNewPatient(HashMap patientDetails) {
-        User userMap = new User();
-        Patient patientMap = new Patient();
-
+    @Transactional
+    public Boolean registerNewPatient(PatientRegistrationRequest request) {
         try {
-            userMap.setEmail((String) patientDetails.get("email"));
-            userMap.setPasswordHash((String) patientDetails.get("password"));
+            User userMap = new User();
+            userMap.setEmail(request.getEmail());
+            userMap.setPasswordHash(request.getPassword());
             userMap.setRole(Role.PATIENT);
-            userMap.setFullName((String) patientDetails.get("full_name"));
-            userMap.setPhoneNumber((String) patientDetails.get("phone_number"));
+            userMap.setFullName(request.getFullName());
+            userMap.setPhoneNumber(request.getPhoneNumber());
+
             usersService.createUser(userMap);
             log.info("User successfully created");
-        } catch (Exception e) {
-            log.error("Error occured in creating a user: " + e.getMessage());
-        }
 
-        try {
+            Patient patientMap = new Patient();
             patientMap.setUser(userMap);
-            String[] dateOfBirth = ((String) patientDetails.get("date_of_birth")).split("-");
+            String[] dateOfBirth = ((request.getDateOfBirth())).split("-");
             patientMap.setDateOfBirth(LocalDate.of(Integer.parseInt(dateOfBirth[0]), Integer.parseInt(dateOfBirth[1]), Integer.parseInt(dateOfBirth[2])));
-            patientMap.setGender((String) patientDetails.get("gender"));
-            patientMap.setAddress((String) patientDetails.get("address"));
+            patientMap.setGender(request.getGender());
+            patientMap.setAddress(request.getAddress());
             patientRepository.save(patientMap);
             return true;
-        } catch (Exception e) {
+        } catch (IllegalAccessError e) {
+         log.error("Validation failed with registering new patient: " + e.getMessage());
+         return false;
+        } catch (DataIntegrityViolationException e) {
+            log.error("Database constraint violation during patient registration");
+            return false;
+        }
+        catch (Exception e) {
             log.error("Exception occured in creating a new patient: " + e.getMessage());
-
-            // deleting the previously created user
-            usersService.deleteUser(userMap);
             return false;
         }
     }
 
-    public HashMap generatePatientProfile(String emailAddress) {
+    public Map<String, Object> generatePatientProfile(String emailAddress) {
         User user = usersService.findByEmail(emailAddress);
         HashMap<String, Object> patientProfile = new HashMap<>();
 
-        Patient patient = patientRepository.findPatientByUserId(user.getId());
+        Patient patient = patientRepository.findPatientByUserId(user.getId())
+                .orElseThrow(
+                        () -> new ResourceNotFoundException("Resource Not Found - Patient User does not exist: " + emailAddress)
+                );
         String dateOfBirth = patient.getDateOfBirth().toString();
-
+        log.info("Patient found, email address: {}", patient.getUser().getEmail());
         patientProfile.put("Full Name", user.getFullName());
         patientProfile.put("Date Of Birth", dateOfBirth);
         patientProfile.put("Address", patient.getAddress());

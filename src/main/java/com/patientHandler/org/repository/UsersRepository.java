@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface UsersRepository extends JpaRepository<User, Integer> {
 
@@ -16,7 +17,7 @@ public interface UsersRepository extends JpaRepository<User, Integer> {
     List<User> findUsersByRole(String roleName);
 
     @Query("SELECT c FROM User c WHERE c.email = :email")
-    User findUserByEmail(String email);
+    Optional<User> findUserByEmail(String email);
 
     @Query("SELECT c FROM User c WHERE c.email = :email and c.role = :role")
     User findUserByEmailAndRole(String email, Role role);

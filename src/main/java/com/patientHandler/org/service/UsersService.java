@@ -5,10 +5,12 @@ import com.patientHandler.org.enums.Role;
 import com.patientHandler.org.repository.UsersRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -26,18 +28,31 @@ public class UsersService {
     }
 
     public User findByEmail(String email) {
-        return usersRepository.findUserByEmail(email);
+        Optional<User> optionalUser = usersRepository.findUserByEmail(email);
+        if (optionalUser.isPresent()) {
+            return optionalUser.get();
+        }
+        throw new IllegalArgumentException("Invalid User Email Provided: " + email);
     }
 
     public User findByEmailAndRole(String email, Role role) {
         return usersRepository.findUserByEmailAndRole(email, role);
     }
 
-    public void createUser(User userDetails) {
+    public User createUser(User userDetails) {
         try {
-            usersRepository.save(userDetails);
-        } catch (Exception e) {
-            log.error("Error occured in creating a new user" + e.getMessage());
+            if (!usersRepository.findUserByEmail(userDetails.getEmail()).isPresent()) {
+                usersRepository.save(userDetails);
+                log.info("User name: {} with email: {} saved successfully", userDetails.getFullName(), userDetails.getEmail());
+                return userDetails;
+            } else {
+                throw new IllegalArgumentException("User with this email already exists: " + userDetails.getEmail());
+            }
+        } catch (DataIntegrityViolationException e) {
+            log.error("Data base constraint violation while creating a user: {}", e.getMessage());
+            throw new IllegalArgumentException("Invalid user data or duplicate email: " + e.getMessage());
+        }
+        catch (Exception e) {
             throw new RuntimeException(e);
         }
     }

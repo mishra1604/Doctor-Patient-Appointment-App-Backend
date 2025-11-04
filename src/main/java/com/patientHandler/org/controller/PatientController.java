@@ -1,5 +1,6 @@
 package com.patientHandler.org.controller;
 
+import com.patientHandler.org.DTO.PatientRegistrationRequest;
 import com.patientHandler.org.service.PatientService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -7,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
+import java.util.Map;
 
 @RestController
 @Slf4j
@@ -17,13 +19,13 @@ public class PatientController {
     private final PatientService patientService;
 
     @PostMapping("/register")
-    public ResponseEntity<Object> registerPatient(@RequestParam HashMap patientDetails) {
+    public ResponseEntity<Object> registerPatient(@RequestBody PatientRegistrationRequest patientDetails) {
         log.info("provided patient details to register: {}", patientDetails);
         return ResponseEntity.ok().body(patientService.registerNewPatient(patientDetails));
     }
 
     @GetMapping("/viewPatientProfile")
-    public ResponseEntity<HashMap> getPatientProfile(@RequestParam String emailAddress) {
+    public ResponseEntity<Map<String, Object>> getPatientProfile(@RequestParam String emailAddress) {
         log.info("provided patient email to search: {}", emailAddress);
         return ResponseEntity.ok().body(patientService.generatePatientProfile(emailAddress));
     }
