@@ -29,6 +29,12 @@ public class PatientController {
         log.info("provided patient email to search: {}", emailAddress);
         return ResponseEntity.ok().body(patientService.generatePatientProfile(emailAddress));
     }
+
+    @PutMapping("/update")
+    public ResponseEntity<Map <String, String>> updatePatientProfile(@RequestBody PatientRegistrationRequest updatedProfile) {
+        log.info("provided patient details to update: {}", updatedProfile);
+        return ResponseEntity.ok().body(patientService.updatePatientProfile(updatedProfile));
+    }
 }
 
 

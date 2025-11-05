@@ -76,4 +76,42 @@ public class PatientService {
 
         return patientProfile;
     }
+
+    public Map<String, String> updatePatientProfile(PatientRegistrationRequest updatedProfile) {
+        // update User
+        Map<String, String> updatedDetails = getStringMap(updatedProfile);
+        User updatedUser = usersService.updateUser(updatedDetails);
+
+        Patient oldPatientDetails = patientRepository.findPatientByUserId(updatedUser.getId()).orElseThrow(
+                () -> new ResourceNotFoundException("Resource Not Found - Patient User does not exist: " + updatedUser.getEmail())
+        );
+        Patient newPatientDetails = new Patient();
+        newPatientDetails.setId(oldPatientDetails.getId());
+        newPatientDetails.setUser(updatedUser);
+        newPatientDetails.setGender(updatedProfile.getGender());
+        newPatientDetails.setAddress(updatedProfile.getAddress());
+
+        String[] dateOfBirth = ((updatedProfile.getDateOfBirth())).split("-");
+        newPatientDetails.setDateOfBirth(LocalDate.of(Integer.parseInt(dateOfBirth[0]), Integer.parseInt(dateOfBirth[1]), Integer.parseInt(dateOfBirth[2])));
+
+        try {
+            patientRepository.save(newPatientDetails);
+            log.info("Updated Patients details successfully");
+            return updatedDetails;
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to Updated Patient Details: " + e.getMessage());
+        }
+    }
+
+    private static Map<String, String> getStringMap(PatientRegistrationRequest updatedProfile) {
+        Map<String, String> updatedDetails = new HashMap<>();
+        updatedDetails.put("address", updatedProfile.getAddress());
+        updatedDetails.put("email", updatedProfile.getEmail());
+        updatedDetails.put("password", updatedProfile.getPassword());
+        updatedDetails.put("fullName", updatedProfile.getFullName());
+        updatedDetails.put("gender", updatedProfile.getGender());
+        updatedDetails.put("phoneNumber", updatedProfile.getPhoneNumber());
+        updatedDetails.put("dateOfBirth", updatedProfile.getDateOfBirth());
+        return updatedDetails;
+    }
 }

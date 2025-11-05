@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -55,6 +56,22 @@ public class UsersService {
         catch (Exception e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public User updateUser(Map<String, String> updatedProfile) {
+        User oldUserDetails = findByEmail(updatedProfile.get("email"));
+        User newUser = new User();
+        newUser.setId(oldUserDetails.getId());
+        newUser.setEmail(updatedProfile.get("email"));
+        newUser.setPasswordHash(updatedProfile.get("password"));
+        newUser.setRole(oldUserDetails.getRole());
+        newUser.setFullName(updatedProfile.get("fullName"));
+        newUser.setPhoneNumber(updatedProfile.get("phoneNumber"));
+        newUser.setCreatedAt(oldUserDetails.getCreatedAt());
+
+        usersRepository.save(newUser);
+        log.info("Updated User details with the email: {}", newUser.getEmail());
+        return newUser;
     }
 
     public void deleteUser(User userDetails) {
