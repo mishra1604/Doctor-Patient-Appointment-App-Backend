@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -34,6 +35,12 @@ public class PatientController {
     public ResponseEntity<Map <String, String>> updatePatientProfile(@RequestBody PatientRegistrationRequest updatedProfile) {
         log.info("provided patient details to update: {}", updatedProfile);
         return ResponseEntity.ok().body(patientService.updatePatientProfile(updatedProfile));
+    }
+
+    @GetMapping("/getPatientAllAppointments")
+    public ResponseEntity<List<HashMap <String, Object>>> getAppointments(@RequestParam String emailAddress) {
+        log.info("patient: {} to fetch appointments for", emailAddress);
+        return ResponseEntity.ok().body(patientService.getAllAppointments(emailAddress));
     }
 }
 

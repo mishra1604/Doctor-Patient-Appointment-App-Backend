@@ -1,6 +1,7 @@
 package com.patientHandler.org.service;
 
 import com.patientHandler.org.DTO.PatientRegistrationRequest;
+import com.patientHandler.org.entity.Appointment;
 import com.patientHandler.org.entity.Patient;
 import com.patientHandler.org.entity.User;
 import com.patientHandler.org.enums.Role;
@@ -13,7 +14,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -22,6 +25,7 @@ import java.util.Map;
 public class PatientService {
     private final PatientRepository patientRepository;
     private final UsersService usersService;
+    private final AppointmentService appointmentService;
 
     @Transactional
     public Boolean registerNewPatient(PatientRegistrationRequest request) {
@@ -113,5 +117,39 @@ public class PatientService {
         updatedDetails.put("phoneNumber", updatedProfile.getPhoneNumber());
         updatedDetails.put("dateOfBirth", updatedProfile.getDateOfBirth());
         return updatedDetails;
+    }
+
+    public Patient getPatientObject(String emailAddress) {
+        User user = usersService.findByEmail(emailAddress);
+        return patientRepository.findPatientByUserId(user.getId())
+                .orElseThrow(
+                        () -> new ResourceNotFoundException("Resource Not Found - Patient User does not exist: " + user.getEmail())
+                );
+    }
+
+    public List<HashMap<String, Object>> getAllAppointments(String emailAddress) {
+        Patient patient = getPatientObject(emailAddress);
+        List<Appointment> listOfAppointmentsForPatient = appointmentService.getPatientAppointmentList(patient)
+                .orElseThrow(
+                        () -> new ResourceNotFoundException("Resource Not Found - No Appointments Exist for Patient - " + emailAddress)
+                );
+
+        ArrayList<HashMap<String, Object>> listOfAppointments = new ArrayList<>();
+
+        for (Appointment appointment : listOfAppointmentsForPatient) {
+
+            HashMap<String, Object> appointmentDetails = new HashMap<>();
+
+            appointmentDetails.put("Doctor", appointment.getDoctor().getUser().getFullName());
+            appointmentDetails.put("Date", appointment.getAppointmentDate());
+            appointmentDetails.put("Time", appointment.getAppointmentTime());
+            appointmentDetails.put("Type", appointment.getAppointmentType());
+            appointmentDetails.put("Status", appointment.getStatus());
+            appointmentDetails.put("Created At", appointment.getCreatedAt());
+
+            listOfAppointments.add(appointmentDetails);
+        }
+
+        return listOfAppointments;
     }
 }
