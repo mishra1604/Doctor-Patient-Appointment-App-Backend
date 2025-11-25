@@ -11,4 +11,10 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
 
     @Query("SELECT c FROM Appointment c WHERE c.patient.id = :patientId")
     Optional<List<Appointment>> findAppointmentsByPatientId(Integer patientId);
+
+    @Query("SELECT c FROM Appointment c WHERE c.patient.id = :patientId AND (c.status = 'COMPLETED' or c.status = 'CANCELLED')")
+    Optional<List<Appointment>> findPastPatientAppointments(Integer patientId);
+
+    @Query("SELECT c FROM Appointment c WHERE c.patient.id = :patientId AND c.status = 'BOOKED'")
+    Optional<List<Appointment>> findFuturePatientAppointments(Integer patientId);
 }

@@ -42,6 +42,19 @@ public class PatientController {
         log.info("patient: {} to fetch appointments for", emailAddress);
         return ResponseEntity.ok().body(patientService.getAllAppointments(emailAddress));
     }
+
+    @GetMapping("/viewPatientPastAppointments")
+    public ResponseEntity<List<HashMap <String, Object>>> getPatientPastAppointments(@RequestParam String emailAddress) {
+        log.info("patient: {} to fetch past appointments for ", emailAddress);
+        return ResponseEntity.ok().body(patientService.getPastPatientAppointments(emailAddress));
+    }
+
+    @GetMapping("/viewPatientFutureAppointments")
+    public ResponseEntity<List<HashMap <String, Object>>> getPatientFutureAppointments(@RequestParam String emailAddress) {
+        log.info("patient: {} to fetch future appointments for ", emailAddress);
+        return ResponseEntity.ok().body(patientService.getFuturePatientAppointments(emailAddress));
+
+    }
 }
 
 

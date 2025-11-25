@@ -121,6 +121,7 @@ public class PatientService {
 
     public Patient getPatientObject(String emailAddress) {
         User user = usersService.findByEmail(emailAddress);
+        log.info("User Found, name: " + user.getFullName() + " user_id: " + user.getId());
         return patientRepository.findPatientByUserId(user.getId())
                 .orElseThrow(
                         () -> new ResourceNotFoundException("Resource Not Found - Patient User does not exist: " + user.getEmail())
@@ -134,9 +135,30 @@ public class PatientService {
                         () -> new ResourceNotFoundException("Resource Not Found - No Appointments Exist for Patient - " + emailAddress)
                 );
 
-        ArrayList<HashMap<String, Object>> listOfAppointments = new ArrayList<>();
+//        ArrayList<HashMap<String, Object>> listOfAppointments = new ArrayList<>();
+//
+//        for (Appointment appointment : listOfAppointmentsForPatient) {
+//
+//            HashMap<String, Object> appointmentDetails = new HashMap<>();
+//
+//            appointmentDetails.put("Doctor", appointment.getDoctor().getUser().getFullName());
+//            appointmentDetails.put("Date", appointment.getAppointmentDate());
+//            appointmentDetails.put("Time", appointment.getAppointmentTime());
+//            appointmentDetails.put("Type", appointment.getAppointmentType());
+//            appointmentDetails.put("Status", appointment.getStatus());
+//            appointmentDetails.put("Created At", appointment.getCreatedAt());
+//
+//            listOfAppointments.add(appointmentDetails);
+//        }
+//
+//        return listOfAppointments;
+        return appointmentListFormatter(listOfAppointmentsForPatient);
+    }
 
-        for (Appointment appointment : listOfAppointmentsForPatient) {
+    public List<HashMap<String, Object>> appointmentListFormatter(List<Appointment> listOfAppointments) {
+        ArrayList<HashMap<String, Object>> formattedAppointmentList = new ArrayList<>();
+
+        for (Appointment appointment : listOfAppointments) {
 
             HashMap<String, Object> appointmentDetails = new HashMap<>();
 
@@ -147,9 +169,29 @@ public class PatientService {
             appointmentDetails.put("Status", appointment.getStatus());
             appointmentDetails.put("Created At", appointment.getCreatedAt());
 
-            listOfAppointments.add(appointmentDetails);
+            formattedAppointmentList.add(appointmentDetails);
         }
 
-        return listOfAppointments;
+        return formattedAppointmentList;
+    }
+
+    public List<HashMap<String, Object>> getPastPatientAppointments(String emailAddress) {
+        Patient patient = getPatientObject(emailAddress);
+
+        List<Appointment> listOfPastPatientAppointments = appointmentService.getPastPatientAppointmentList(patient)
+                .orElseThrow(
+                        () -> new ResourceNotFoundException("Resource Not Found - No Appointments Exist for Patient - " + emailAddress)
+                );
+        return appointmentListFormatter(listOfPastPatientAppointments);
+    }
+
+    public List<HashMap<String, Object>> getFuturePatientAppointments(String emailAddress) {
+        Patient patient = getPatientObject(emailAddress);
+        log.info("patient found with id: " + patient.getId() + " and name: " + patient.getUser().getFullName());
+        List<Appointment> listOfPastPatientAppointments = appointmentService.getFuturePatientAppointmentList(patient)
+                .orElseThrow(
+                        () -> new ResourceNotFoundException("Resource Not Found - No Appointments Exist for Patient - " + emailAddress)
+                );
+        return appointmentListFormatter(listOfPastPatientAppointments);
     }
 }

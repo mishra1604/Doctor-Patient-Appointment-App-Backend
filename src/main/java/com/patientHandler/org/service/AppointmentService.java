@@ -21,4 +21,12 @@ public class AppointmentService {
     public Optional<List<Appointment>> getPatientAppointmentList(Patient patient) {
         return appointmentRepository.findAppointmentsByPatientId(patient.getId());
     }
+
+    public Optional<List<Appointment>> getPastPatientAppointmentList(Patient patient) {
+        return appointmentRepository.findPastPatientAppointments(patient.getId());
+    }
+
+    public Optional<List<Appointment>> getFuturePatientAppointmentList(Patient patient) {
+        return appointmentRepository.findFuturePatientAppointments(patient.getId());
+    }
 }
