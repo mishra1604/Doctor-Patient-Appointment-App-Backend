@@ -55,6 +55,12 @@ public class PatientController {
         return ResponseEntity.ok().body(patientService.getFuturePatientAppointments(emailAddress));
 
     }
+
+    @GetMapping("/viewAllPrescriptionsForPatient")
+    public ResponseEntity<List<HashMap <String, Object>>> getAllPrescriptionsForAPatient(@RequestParam String emailAddress) {
+        log.info("patient: {} to fetch all prescriptions for", emailAddress);
+        return ResponseEntity.ok().body(patientService.getAllPrescriptionsForPatient(emailAddress));
+    }
 }
 
 

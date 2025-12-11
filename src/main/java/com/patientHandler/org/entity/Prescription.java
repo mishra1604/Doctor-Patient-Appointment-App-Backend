@@ -14,19 +14,26 @@ import java.time.LocalDateTime;
 @Builder
 @Table(name = "Prescriptions")
 public class Prescription {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "appointment_id")
+    @JoinColumn(name = "appointment_id", nullable = false)
     private Appointment appointment;
 
-    @Column(name = "prescribed_at")
-    private LocalDateTime prescribedAt = LocalDateTime.now();
+    @ManyToOne
+    @JoinColumn(name = "medication_id", nullable = false)
+    private Medication medication;
 
-    private String notes;
+    private String dosage;
 
-//    @OneToMany(mappedBy = "prescriptions", cascade = CascadeType.ALL, orphanRemoval = true)
-//    private List<Medications> medications;
+    private String frequency;
+
+    private String duration;
+
+    private String instructions;
+
+    private LocalDateTime createdAt = LocalDateTime.now();
 }

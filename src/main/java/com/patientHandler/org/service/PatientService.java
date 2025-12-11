@@ -3,6 +3,7 @@ package com.patientHandler.org.service;
 import com.patientHandler.org.DTO.PatientRegistrationRequest;
 import com.patientHandler.org.entity.Appointment;
 import com.patientHandler.org.entity.Patient;
+import com.patientHandler.org.entity.Prescription;
 import com.patientHandler.org.entity.User;
 import com.patientHandler.org.enums.Role;
 import com.patientHandler.org.exceptions.ResourceNotFoundException;
@@ -26,6 +27,7 @@ public class PatientService {
     private final PatientRepository patientRepository;
     private final UsersService usersService;
     private final AppointmentService appointmentService;
+    private final PrescriptionService prescriptionService;
 
     @Transactional
     public Boolean registerNewPatient(PatientRegistrationRequest request) {
@@ -135,23 +137,6 @@ public class PatientService {
                         () -> new ResourceNotFoundException("Resource Not Found - No Appointments Exist for Patient - " + emailAddress)
                 );
 
-//        ArrayList<HashMap<String, Object>> listOfAppointments = new ArrayList<>();
-//
-//        for (Appointment appointment : listOfAppointmentsForPatient) {
-//
-//            HashMap<String, Object> appointmentDetails = new HashMap<>();
-//
-//            appointmentDetails.put("Doctor", appointment.getDoctor().getUser().getFullName());
-//            appointmentDetails.put("Date", appointment.getAppointmentDate());
-//            appointmentDetails.put("Time", appointment.getAppointmentTime());
-//            appointmentDetails.put("Type", appointment.getAppointmentType());
-//            appointmentDetails.put("Status", appointment.getStatus());
-//            appointmentDetails.put("Created At", appointment.getCreatedAt());
-//
-//            listOfAppointments.add(appointmentDetails);
-//        }
-//
-//        return listOfAppointments;
         return appointmentListFormatter(listOfAppointmentsForPatient);
     }
 
@@ -193,5 +178,47 @@ public class PatientService {
                         () -> new ResourceNotFoundException("Resource Not Found - No Appointments Exist for Patient - " + emailAddress)
                 );
         return appointmentListFormatter(listOfPastPatientAppointments);
+    }
+
+    public List<HashMap<String, Object>> getAllPrescriptionsForPatient(String emailAddress) {
+        Patient patient = getPatientObject(emailAddress);
+        log.info("patient found with id: " + patient.getId() + " and name: " + patient.getUser().getFullName());
+
+        // get all appointments for a patient
+        List<Appointment> listOfPastAppointments = appointmentService.getPastCompletedPatientAppointmentList(patient)
+                .orElseThrow(
+                        () -> new ResourceNotFoundException("No Past Appointments Available, can't load prescriptions")
+                );
+
+        List<Prescription> listOfPrescriptions = new ArrayList<>();
+        log.info("Total Number of Past Appointments = {}", listOfPastAppointments.size());
+
+        for (Appointment appointment: listOfPastAppointments) {
+            log.info("finding prescription for appointmentId : {}", appointment.getId());
+            List<Prescription> prescriptionsForAppointment = prescriptionService.findPrescriptionsForAppointment(appointment)
+                    .orElseThrow(
+                            () -> new ResourceNotFoundException("No Prescription Exists for the appointmentId: " + appointment.getId() + " on date: " + appointment.getAppointmentDate() + " for patient: " + patient.getUser().getFullName())
+                    );
+            listOfPrescriptions.addAll(prescriptionsForAppointment);
+        }
+
+        log.info("Total number of prescriptions: {}", listOfPrescriptions.size());
+
+        ArrayList<HashMap<String, Object>> formattedPrescriptionList = new ArrayList<>();
+
+        for (Prescription prescription: listOfPrescriptions) {
+            HashMap<String, Object> prescriptionDetails = new HashMap<>();
+
+            prescriptionDetails.put("appointmentID", prescription.getAppointment().getId());
+            prescriptionDetails.put("medication", prescription.getMedication().getName());
+            prescriptionDetails.put("dosage", prescription.getDosage());
+            prescriptionDetails.put("frequency", prescription.getFrequency());
+            prescriptionDetails.put("duration", prescription.getDuration());
+            prescriptionDetails.put("instructions", prescription.getInstructions());
+            prescriptionDetails.put("createdAt", prescription.getCreatedAt());
+
+            formattedPrescriptionList.add(prescriptionDetails);
+        }
+        return formattedPrescriptionList;
     }
 }
