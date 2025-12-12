@@ -1,5 +1,6 @@
 package com.patientHandler.org.controller;
 
+import com.patientHandler.org.DTO.DiagnosesDTO;
 import com.patientHandler.org.DTO.PatientRegistrationRequest;
 import com.patientHandler.org.service.PatientService;
 import lombok.RequiredArgsConstructor;
@@ -60,6 +61,12 @@ public class PatientController {
     public ResponseEntity<List<HashMap <String, Object>>> getAllPrescriptionsForAPatient(@RequestParam String emailAddress) {
         log.info("patient: {} to fetch all prescriptions for", emailAddress);
         return ResponseEntity.ok().body(patientService.getAllPrescriptionsForPatient(emailAddress));
+    }
+
+    @GetMapping("/viewAllDiagnosesForPatient")
+    public ResponseEntity<List<DiagnosesDTO>> getAllDiagnosesForAPatient(@RequestParam String emailAddress) {
+        log.info("patient: {} to fetch all diagnoses for", emailAddress);
+        return ResponseEntity.ok().body(patientService.getAllDiagnosesForPatient(emailAddress));
     }
 }
 

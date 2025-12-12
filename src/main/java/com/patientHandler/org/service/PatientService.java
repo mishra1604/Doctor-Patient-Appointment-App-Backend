@@ -1,10 +1,8 @@
 package com.patientHandler.org.service;
 
+import com.patientHandler.org.DTO.DiagnosesDTO;
 import com.patientHandler.org.DTO.PatientRegistrationRequest;
-import com.patientHandler.org.entity.Appointment;
-import com.patientHandler.org.entity.Patient;
-import com.patientHandler.org.entity.Prescription;
-import com.patientHandler.org.entity.User;
+import com.patientHandler.org.entity.*;
 import com.patientHandler.org.enums.Role;
 import com.patientHandler.org.exceptions.ResourceNotFoundException;
 import com.patientHandler.org.repository.PatientRepository;
@@ -19,6 +17,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -28,6 +27,7 @@ public class PatientService {
     private final UsersService usersService;
     private final AppointmentService appointmentService;
     private final PrescriptionService prescriptionService;
+    private final DiagnosesService diagnosesService;
 
     @Transactional
     public Boolean registerNewPatient(PatientRegistrationRequest request) {
@@ -220,5 +220,21 @@ public class PatientService {
             formattedPrescriptionList.add(prescriptionDetails);
         }
         return formattedPrescriptionList;
+    }
+
+    public List<DiagnosesDTO> getAllDiagnosesForPatient(String emailAddress) {
+        Patient patient = getPatientObject(emailAddress);
+
+        log.info("patient found with id: " + patient.getId() + " and name: " + patient.getUser().getFullName());
+
+        List<Appointment> listOfPastCompletedAppointments = appointmentService.getPastCompletedPatientAppointmentList(patient)
+                .orElseThrow(
+                        () -> new ResourceNotFoundException("No Past Appointments Exist for this Patient " + patient.getUser().getFullName())
+                );
+
+        return listOfPastCompletedAppointments.stream()
+                .flatMap(appointment -> diagnosesService.findDiagnosesForPatientAppointment(appointment).stream()
+                .map(diagnoses -> new DiagnosesDTO(diagnoses.getId(), diagnoses.getAppointment().getId(), diagnoses.getDiagnosisText())))
+                .collect(Collectors.toList());
     }
 }
