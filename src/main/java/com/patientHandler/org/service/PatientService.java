@@ -1,6 +1,7 @@
 package com.patientHandler.org.service;
 
 import com.patientHandler.org.DTO.DiagnosesDTO;
+import com.patientHandler.org.DTO.MedicationsDTO;
 import com.patientHandler.org.DTO.PatientRegistrationRequest;
 import com.patientHandler.org.entity.*;
 import com.patientHandler.org.enums.Role;
@@ -12,11 +13,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
+import javax.swing.*;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.time.ZoneId;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -195,10 +195,7 @@ public class PatientService {
 
         for (Appointment appointment: listOfPastAppointments) {
             log.info("finding prescription for appointmentId : {}", appointment.getId());
-            List<Prescription> prescriptionsForAppointment = prescriptionService.findPrescriptionsForAppointment(appointment)
-                    .orElseThrow(
-                            () -> new ResourceNotFoundException("No Prescription Exists for the appointmentId: " + appointment.getId() + " on date: " + appointment.getAppointmentDate() + " for patient: " + patient.getUser().getFullName())
-                    );
+            List<Prescription> prescriptionsForAppointment = prescriptionService.findPrescriptionsForAppointment(appointment);
             listOfPrescriptions.addAll(prescriptionsForAppointment);
         }
 
@@ -238,45 +235,24 @@ public class PatientService {
                 .collect(Collectors.toList());
     }
 
-    public List<HashMap<String, Object>> getAllMedicationsForPatient(String emailAddress) {
+    public List<MedicationsDTO> getAllMedicationsForPatient(String emailAddress) {
         Patient patient = getPatientObject(emailAddress);
+
         log.info("patient found with id: " + patient.getId() + " and name: " + patient.getUser().getFullName());
+
 
         List<Appointment> listOfPastAppointments = appointmentService.getPastCompletedPatientAppointmentList(patient)
                 .orElseThrow(
-                        () -> new ResourceNotFoundException("No Past Appointments Available, can't load medications")
+                        () -> new ResourceNotFoundException("No Past Appoinments Available, can't load medications")
                 );
 
-        List<Prescription> listOfPrescriptions = new ArrayList<>();
-        log.info("Total Number of Past Appointments = {}", listOfPastAppointments.size());
-
-        for (Appointment appointment : listOfPastAppointments) {
-            log.info("finding prescriptions for appointmentId : {}", appointment.getId());
-            List<Prescription> prescriptionsForAppointment = prescriptionService.findPrescriptionsForAppointment(appointment)
-                    .orElseThrow(
-                            () -> new ResourceNotFoundException("No Prescription Exists for the appointmentId: " + appointment.getId())
-                    );
-            listOfPrescriptions.addAll(prescriptionsForAppointment);
-        }
-
-        log.info("Total number of medications: {}", listOfPrescriptions.size());
-
-        ArrayList<HashMap<String, Object>> formattedMedicationList = new ArrayList<>();
-
-        for (Prescription prescription : listOfPrescriptions) {
-            HashMap<String, Object> medicationDetails = new HashMap<>();
-
-            medicationDetails.put("medicationId", prescription.getMedication().getMedicationId());
-            medicationDetails.put("name", prescription.getMedication().getName());
-            medicationDetails.put("description", prescription.getMedication().getDescription());
-            medicationDetails.put("dosage", prescription.getDosage());
-            medicationDetails.put("frequency", prescription.getFrequency());
-            medicationDetails.put("duration", prescription.getDuration());
-            medicationDetails.put("instructions", prescription.getInstructions());
-            medicationDetails.put("prescribedAt", prescription.getCreatedAt());
-
-            formattedMedicationList.add(medicationDetails);
-        }
-        return formattedMedicationList;
+        return listOfPastAppointments.stream()
+                .flatMap(appointment -> prescriptionService.findPrescriptionsForAppointment(appointment).stream()
+                        .map(prescription -> new MedicationsDTO(prescription.getMedication().getMedicationId(),
+                                                                            prescription.getMedication().getName(),
+                                                                            prescription.getMedication().getDescription(),
+                                                                            prescription.getDosage(),
+                                                                            prescription.getFrequency(), prescription.getDuration(), prescription.getInstructions(), Date.from(prescription.getCreatedAt().atZone(ZoneId.systemDefault()).toInstant()))))
+                .collect(Collectors.toList());
     }
 }

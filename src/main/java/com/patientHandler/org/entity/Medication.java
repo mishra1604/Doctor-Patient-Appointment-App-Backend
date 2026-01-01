@@ -15,7 +15,7 @@ public class Medication {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long medicationId;
+    private Integer medicationId;
 
     private String name;
 
