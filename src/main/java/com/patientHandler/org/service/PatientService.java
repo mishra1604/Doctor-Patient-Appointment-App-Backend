@@ -237,4 +237,46 @@ public class PatientService {
                 .map(diagnoses -> new DiagnosesDTO(diagnoses.getId(), diagnoses.getAppointment().getId(), diagnoses.getDiagnosisText())))
                 .collect(Collectors.toList());
     }
+
+    public List<HashMap<String, Object>> getAllMedicationsForPatient(String emailAddress) {
+        Patient patient = getPatientObject(emailAddress);
+        log.info("patient found with id: " + patient.getId() + " and name: " + patient.getUser().getFullName());
+
+        List<Appointment> listOfPastAppointments = appointmentService.getPastCompletedPatientAppointmentList(patient)
+                .orElseThrow(
+                        () -> new ResourceNotFoundException("No Past Appointments Available, can't load medications")
+                );
+
+        List<Prescription> listOfPrescriptions = new ArrayList<>();
+        log.info("Total Number of Past Appointments = {}", listOfPastAppointments.size());
+
+        for (Appointment appointment : listOfPastAppointments) {
+            log.info("finding prescriptions for appointmentId : {}", appointment.getId());
+            List<Prescription> prescriptionsForAppointment = prescriptionService.findPrescriptionsForAppointment(appointment)
+                    .orElseThrow(
+                            () -> new ResourceNotFoundException("No Prescription Exists for the appointmentId: " + appointment.getId())
+                    );
+            listOfPrescriptions.addAll(prescriptionsForAppointment);
+        }
+
+        log.info("Total number of medications: {}", listOfPrescriptions.size());
+
+        ArrayList<HashMap<String, Object>> formattedMedicationList = new ArrayList<>();
+
+        for (Prescription prescription : listOfPrescriptions) {
+            HashMap<String, Object> medicationDetails = new HashMap<>();
+
+            medicationDetails.put("medicationId", prescription.getMedication().getMedicationId());
+            medicationDetails.put("name", prescription.getMedication().getName());
+            medicationDetails.put("description", prescription.getMedication().getDescription());
+            medicationDetails.put("dosage", prescription.getDosage());
+            medicationDetails.put("frequency", prescription.getFrequency());
+            medicationDetails.put("duration", prescription.getDuration());
+            medicationDetails.put("instructions", prescription.getInstructions());
+            medicationDetails.put("prescribedAt", prescription.getCreatedAt());
+
+            formattedMedicationList.add(medicationDetails);
+        }
+        return formattedMedicationList;
+    }
 }
