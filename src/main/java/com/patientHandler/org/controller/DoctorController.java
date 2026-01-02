@@ -28,4 +28,10 @@ public class DoctorController {
         log.info("Fetching profile for doctor with email: {}", emailAddress);
         return ResponseEntity.ok().body(doctorService.getDoctorProfile(emailAddress));
     }
+
+    @PutMapping("/update")
+    public ResponseEntity<DoctorProfileDTO> updateDoctorProfiel(@RequestBody DoctorRegistrationRequest doctorDetails) {
+        log.info("Doctor details to update: {}", doctorDetails);
+        return ResponseEntity.ok().body(doctorService.updateDoctorDetails(doctorDetails));
+    }
 }

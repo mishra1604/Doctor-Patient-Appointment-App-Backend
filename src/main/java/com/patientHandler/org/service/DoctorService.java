@@ -13,6 +13,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -27,7 +30,7 @@ public class DoctorService {
             User userMap = new User();
             userMap.setEmail(doctorDetails.getEmail());
             userMap.setPasswordHash(doctorDetails.getPassword());
-            userMap.setRole(Role.PATIENT);
+            userMap.setRole(Role.DOCTOR);
             userMap.setFullName(doctorDetails.getFullName());
             userMap.setPhoneNumber(doctorDetails.getPhoneNumber());
 
@@ -74,5 +77,49 @@ public class DoctorService {
                 .workingEnd(doctor.getWorkingEnd())
                 .createdAt(user.getCreatedAt())
                 .build();
+    }
+
+    public Doctor getDoctorObject(String emailAddress) {
+        User user = usersService.findByEmail(emailAddress);
+        log.info("User Found, name: " + user.getFullName() + "user ID: " + user.getId());
+        return doctorRepository.findDoctorByUserId(user.getId())
+                .orElseThrow(
+                        () -> new ResourceNotFoundException("Resource Not Found - Doctor User does not exist: ")
+                );
+    }
+
+    @Transactional
+    public DoctorProfileDTO updateDoctorDetails(DoctorRegistrationRequest doctorDetails) {
+        try {
+            Map<String, String> updatedDetails = getStringMap(doctorDetails);
+            User updatedUser = usersService.updateUser(updatedDetails);
+
+            Doctor oldDoctorDetails = getDoctorObject(doctorDetails.getEmail());
+
+            Doctor newDoctorMap = new Doctor().builder()
+                    .id(oldDoctorDetails.getId())
+                    .user(oldDoctorDetails.getUser())
+                    .specialization(doctorDetails.getSpecialization())
+                    .maxAppointmentsPerDay(doctorDetails.getMaxAppointmentsPerDay())
+                    .consultationFee(doctorDetails.getConsultationFee())
+                    .workingStart(doctorDetails.getWorkingStart())
+                    .workingEnd(doctorDetails.getWorkingEnd())
+                    .build();
+
+            doctorRepository.save(newDoctorMap);
+            return getDoctorProfile(doctorDetails.getEmail());
+        } catch (RuntimeException e) {
+            log.info("Error occurred in updating doctor details: " + e.getMessage());
+            throw new RuntimeException("Error occurred in saving doctor details: " + e.getMessage());
+        }
+    }
+
+    private static Map<String, String> getStringMap(DoctorRegistrationRequest updatedProfile) {
+        Map<String, String> updatedDetails = new HashMap<>();
+        updatedDetails.put("email", updatedProfile.getEmail());
+        updatedDetails.put("password", updatedProfile.getPassword());
+        updatedDetails.put("fullName", updatedProfile.getFullName());
+        updatedDetails.put("phoneNumber", updatedProfile.getPhoneNumber());
+        return updatedDetails;
     }
 }
