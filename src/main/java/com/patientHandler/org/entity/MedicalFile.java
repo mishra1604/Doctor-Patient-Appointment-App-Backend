@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 public class MedicalFile {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Integer id;
 
     @ManyToOne
     @JoinColumn(name = "patient_id", nullable = false)
