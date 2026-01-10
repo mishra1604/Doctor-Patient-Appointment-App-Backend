@@ -29,6 +29,13 @@ public class PatientService {
     private final PrescriptionService prescriptionService;
     private final DiagnosesService diagnosesService;
 
+    public Patient findPatientById(Integer patientId) {
+        return patientRepository.findById(patientId)
+                .orElseThrow(
+                        () -> new ResourceNotFoundException("No Patient Exists with ID: "+ patientId)
+                );
+    }
+
     @Transactional
     public Boolean registerNewPatient(PatientRegistrationRequest request) {
         try {

@@ -2,7 +2,11 @@ package com.patientHandler.org.service;
 
 import com.patientHandler.org.DTO.DoctorProfileDTO;
 import com.patientHandler.org.DTO.DoctorRegistrationRequest;
+import com.patientHandler.org.DTO.ListOfPatientsDTO;
+import com.patientHandler.org.DTO.PatientProfileDTO;
+import com.patientHandler.org.entity.Appointment;
 import com.patientHandler.org.entity.Doctor;
+import com.patientHandler.org.entity.Patient;
 import com.patientHandler.org.entity.User;
 import com.patientHandler.org.enums.Role;
 import com.patientHandler.org.exceptions.ResourceNotFoundException;
@@ -13,8 +17,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -23,6 +27,8 @@ public class DoctorService {
 
     private final UsersService usersService;
     private final DoctorRepository doctorRepository;
+    private final AppointmentService appointmentService;
+    private final PatientService patientService;
 
     @Transactional
     public Boolean registerNewDoctor(DoctorRegistrationRequest doctorDetails) {
@@ -121,5 +127,31 @@ public class DoctorService {
         updatedDetails.put("fullName", updatedProfile.getFullName());
         updatedDetails.put("phoneNumber", updatedProfile.getPhoneNumber());
         return updatedDetails;
+    }
+
+    public ListOfPatientsDTO getAllPatients(String emailAddress) {
+        Doctor doctor = getDoctorObject(emailAddress);
+
+        List<Appointment> listOfAppointments = appointmentService.findAllAppointmentsForDoctor(doctor);
+
+        HashSet<Integer> listOfPatientIds = new HashSet<>();
+        for (Appointment appointment: listOfAppointments) {
+            listOfPatientIds.add(appointment.getPatient().getId());
+        }
+
+        List<PatientProfileDTO> listOfPatients = new ArrayList<>();
+
+        for (Integer patientId: listOfPatientIds) {
+            Patient patient = patientService.findPatientById(patientId);
+            PatientProfileDTO patientProfileDTO = new PatientProfileDTO().builder()
+                    .fullName(patient.getUser().getFullName())
+                    .dateOfBirth(patient.getDateOfBirth().format(DateTimeFormatter.ISO_DATE))
+                    .phoneNumber(patient.getUser().getPhoneNumber())
+                    .gender(patient.getGender())
+                    .address(patient.getAddress()).build();
+            listOfPatients.add(patientProfileDTO);
+        }
+
+        return new ListOfPatientsDTO(listOfPatients);
     }
 }

@@ -1,6 +1,7 @@
 package com.patientHandler.org.service;
 
 import com.patientHandler.org.entity.Appointment;
+import com.patientHandler.org.entity.Doctor;
 import com.patientHandler.org.entity.Patient;
 import com.patientHandler.org.exceptions.ResourceNotFoundException;
 import com.patientHandler.org.repository.AppointmentRepository;
@@ -32,5 +33,12 @@ public class AppointmentService {
 
     public Optional<List<Appointment>> getFuturePatientAppointmentList(Patient patient) {
         return appointmentRepository.findFuturePatientAppointments(patient.getId());
+    }
+
+    public List<Appointment> findAllAppointmentsForDoctor(Doctor doctor) {
+        return appointmentRepository.findAllAppointmentsForDoctor(doctor.getId())
+                .orElseThrow(
+                        () -> new ResourceNotFoundException("No Appointments Exist for the given Doctor ID: " + doctor.getId() + "Doctor Name: " + doctor.getUser().getFullName())
+                );
     }
 }

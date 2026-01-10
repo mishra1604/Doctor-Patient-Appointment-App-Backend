@@ -30,8 +30,14 @@ public class DoctorController {
     }
 
     @PutMapping("/update")
-    public ResponseEntity<DoctorProfileDTO> updateDoctorProfiel(@RequestBody DoctorRegistrationRequest doctorDetails) {
+    public ResponseEntity<DoctorProfileDTO> updateDoctorProfile(@RequestBody DoctorRegistrationRequest doctorDetails) {
         log.info("Doctor details to update: {}", doctorDetails);
         return ResponseEntity.ok().body(doctorService.updateDoctorDetails(doctorDetails));
+    }
+
+    @GetMapping("/viewAllPatients")
+    public ResponseEntity<Object> viewAllPatients(@RequestParam String emailAddress) {
+        log.info("View all patients for Doctor: {}", emailAddress);
+        return ResponseEntity.ok().body(doctorService.getAllPatients(emailAddress));
     }
 }
